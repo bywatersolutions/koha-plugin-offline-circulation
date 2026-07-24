@@ -39,7 +39,9 @@ jobs:
           set +a
           export SYNC_REPO="$GITHUB_WORKSPACE/../kohaclone"
           export LOCAL_USER_ID="$(id -u)"
-          export KOHA_IMAGE=${{ matrix.koha-version }}
+          # The koha-testing docker tags are main, 26.05, 25.05, ...,
+          # which is the release branch name minus the .x
+          export KOHA_IMAGE=$(echo "${{ steps.koha-version.outputs.current-branch-name }}" | sed 's/\.x$//')
           export KOHA_MARC_FLAVOUR=marc21
           docker compose -f compose/base.yml -f compose/db-mariadb.yml pull --quiet
           docker compose -f compose/base.yml -f compose/db-mariadb.yml -p koha up --detach
