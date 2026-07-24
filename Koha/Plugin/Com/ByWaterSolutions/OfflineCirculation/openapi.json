@@ -1,0 +1,107 @@
+{
+  "/version": {
+    "get": {
+      "x-mojo-to": "Com::ByWaterSolutions::OfflineCirculation::API#get_version",
+      "operationId": "offlinecircGetVersion",
+      "tags": ["offlinecirc"],
+      "produces": ["application/json"],
+      "responses": {
+        "200": {
+          "description": "API and plugin version information",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "api_version": { "type": "integer" },
+              "plugin_version": { "type": "string" },
+              "database_built": { "type": ["string", "null"] }
+            }
+          }
+        }
+      },
+      "x-koha-authorization": {
+        "permissions": { "catalogue": "1" }
+      }
+    }
+  },
+  "/borrowers.db": {
+    "get": {
+      "x-mojo-to": "Com::ByWaterSolutions::OfflineCirculation::API#get_database",
+      "operationId": "offlinecircGetDatabase",
+      "tags": ["offlinecirc"],
+      "produces": ["application/octet-stream"],
+      "responses": {
+        "200": {
+          "description": "The borrowers database file",
+          "schema": { "type": "file" }
+        },
+        "304": {
+          "description": "Not modified since the timestamp in If-Modified-Since"
+        }
+      },
+      "x-koha-authorization": {
+        "permissions": { "catalogue": "1" }
+      }
+    }
+  },
+  "/transactions": {
+    "post": {
+      "x-mojo-to": "Com::ByWaterSolutions::OfflineCirculation::API#upload_transactions",
+      "operationId": "offlinecircUploadTransactions",
+      "tags": ["offlinecirc"],
+      "consumes": ["application/json"],
+      "produces": ["application/json"],
+      "parameters": [
+        {
+          "name": "body",
+          "in": "body",
+          "required": true,
+          "schema": {
+            "type": "object",
+            "required": ["branchcode", "transactions"],
+            "properties": {
+              "branchcode": { "type": "string" },
+              "pending": { "type": "boolean" },
+              "transactions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["timestamp", "action"],
+                  "properties": {
+                    "timestamp": { "type": "string" },
+                    "action": { "type": "string", "enum": ["issue", "return", "payment"] },
+                    "cardnumber": { "type": "string" },
+                    "barcode": { "type": "string" },
+                    "amount": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Per transaction results, index aligned with the request",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "results": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "enum": ["processed", "queued", "skipped", "error"] },
+                    "message": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "x-koha-authorization": {
+        "permissions": { "circulate": "circulate_remaining_permissions" }
+      }
+    }
+  }
+}

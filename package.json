@@ -1,0 +1,16 @@
+{
+  "name": "koha-plugin-offline-circulation",
+  "version": "0.0.1",
+  "previous_version": "0.0.0",
+  "description": "Companion Koha plugin for the Koha Offline Circulation desktop app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bywatersolutions/koha-plugin-offline-circulation.git"
+  },
+  "author": "Kyle M Hall <kyle@bywatersolutions.com>",
+  "license": "GPL-3.0",
+  "bugs": {
+    "url": "https://github.com/bywatersolutions/koha-plugin-offline-circulation/issues"
+  },
+  "homepage": "https://github.com/bywatersolutions/koha-plugin-offline-circulation#readme"
+}
